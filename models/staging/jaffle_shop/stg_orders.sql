@@ -18,6 +18,7 @@ staged as (
             when status like '%shipped%' then 'shipped'
             when status like '%return%' then 'returned'
             when status like '%pending%' then 'placed'
+            when status like '%try%' then 'its_a_try'
             else status
         end as status
     from source

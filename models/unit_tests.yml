@@ -1,0 +1,50 @@
+unit_tests:
+  - name: test_order_status
+    description: test status case when logic
+    model: stg_orders
+    given:
+      - input: source('jaffle_shop',  'orders')
+        rows:
+          - {id: 1, status: returned}
+          - {id: 2, status: return_pending}
+          - {id: 3, status: completed}
+          - {id: 4, status: pending}
+          - {id: 5, status: shipped}
+          - {id: 6, status: placed}
+          - {id: 7, status: try}
+    expect:
+      rows:
+        - {order_id: 1, status: returned}
+        - {order_id: 2, status: returned}
+        - {order_id: 3, status: completed}
+        - {order_id: 4, status: placed}
+        - {order_id: 5, status: shipped}
+        - {order_id: 6, status: placed}
+        - {order_id: 7, status: its_a_try}
+
+  - name: test_days_since_orders
+    description: test computation days since orders
+    model: stg_orders
+    overrides:
+      macros:
+        dbt.current_timestamp: date('2026-01-15')
+    given:
+      - input: source('jaffle_shop',  'orders')
+        rows:
+          - {order_date: 2026-01-05}
+    expect:
+      rows:
+        - {order_date: 2026-01-05, days_since_ordered: 10}
+
+  - name: test_customers_full_name
+    description: test that customers full name is formatted as desired
+    model: stg_customers
+    given:
+      - input: source('jaffle_shop',  'customers')
+        rows:
+          - {id: 1, first_name: elena, last_name: RANDI}
+          - {id: 2, first_name: Manlio, last_name: rossi}
+    expect:
+      rows:
+        - {customer_id: 1, first_name: elena, last_name: RANDI, full_name: Elena Randi}
+        - {customer_id: 2, first_name: Manlio, last_name: rossi, full_name: Manlio Rossi}
